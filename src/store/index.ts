@@ -62,6 +62,10 @@ interface VideoChatState {
   chatDataChannel: RTCDataChannel | null
   replying: boolean
   chatRecords: Array<{ id: string; role: 'human' | 'avatar'; message: string }>
+
+  classroomMode: boolean
+  boardLines: string[]
+  currentSpokenText: string
 }
 
 export const useVideoChatStore = defineStore('videoChatStore', {
@@ -98,6 +102,10 @@ export const useVideoChatStore = defineStore('videoChatStore', {
       chatDataChannel: null,
       replying: false,
       chatRecords: [],
+
+      classroomMode: false,
+      boardLines: [],
+      currentSpokenText: '',
     }
   },
   getters: {},
@@ -163,6 +171,9 @@ export const useVideoChatStore = defineStore('videoChatStore', {
             this.avatarType = config.avatar_config.avatar_type
             this.avatarWSRoute = config.avatar_config.avatar_ws_route
             this.avatarAssetsPath = config.avatar_config.avatar_assets_path
+          }
+          if (config.classroom_mode) {
+            this.classroomMode = true
           }
           if (config.track_constraints) {
             this.trackConstraints = config.track_constraints
@@ -371,10 +382,12 @@ export const useVideoChatStore = defineStore('videoChatStore', {
     },
     doGaussianRender(ws: WS) {
       const visionState = useVisionStore()
+      console.log('[store] doGaussianRender classroomMode:', this.classroomMode)
       const gaussianAvatar = new GaussianAvatar({
         container: visionState.remoteVideoContainerRef!,
         assetsPath: this.avatarAssetsPath,
         ws,
+        transparent: this.classroomMode,
         loadProgress: (progress) => {
           console.log('gs loadProgress', progress)
           this.gsLoadPercent = progress

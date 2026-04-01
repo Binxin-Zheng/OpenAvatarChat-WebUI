@@ -2,19 +2,24 @@
 import WebcamPermission from '@/components/WebcamPermission.vue'
 import { antdLocale, locale } from '@/langs'
 import VideoChat from '@/views/VideoChat/index.vue'
+import ClassroomView from '@/views/ClassroomView/index.vue'
 import { ConfigProvider } from 'ant-design-vue'
 import { useVideoChatStore } from './store'
+import { storeToRefs } from 'pinia'
 const videoChatState = useVideoChatStore()
 videoChatState.init()
-// import dayjs from 'dayjs';
-// import 'dayjs/locale/zh-cn';
-// dayjs.locale('zh-cn');
+const { classroomMode } = storeToRefs(videoChatState)
 </script>
 <template>
   <ConfigProvider :locale="antdLocale[locale]">
-    <div class="wrap">
-      <WebcamPermission v-if="!videoChatState.webcamAccessed" />
-      <VideoChat />
+    <div :class="['wrap', { 'wrap-classroom': classroomMode }]">
+      <template v-if="classroomMode">
+        <ClassroomView />
+      </template>
+      <template v-else>
+        <WebcamPermission v-if="!videoChatState.webcamAccessed" />
+        <VideoChat />
+      </template>
     </div>
   </ConfigProvider>
 </template>
@@ -28,5 +33,13 @@ videoChatState.init()
   *::-webkit-scrollbar {
     display: none;
   }
+}
+.wrap-classroom {
+  background-image: none;
+  background: #000;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 </style>

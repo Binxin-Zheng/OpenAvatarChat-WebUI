@@ -15,6 +15,8 @@ interface GaussianOptions {
   ws: WS
   downloadProgress?: (percent: number) => void
   loadProgress?: (percent: number) => void
+  backgroundColor?: string
+  transparent?: boolean
 }
 
 export class GaussianAvatar extends EventEmitter {
@@ -25,15 +27,19 @@ export class GaussianAvatar extends EventEmitter {
   private _loadProgress: (percent: number) => void
   private _loadPercent = 0
   private _downloadPercent = 0
+  private _backgroundColor?: string
+  private _transparent: boolean
   private _processor!: Processor
   private _renderer: any
   private _audioMute = false
   curState = TYVoiceChatState.Idle
   constructor(options: GaussianOptions) {
-    const { container, assetsPath, ws, downloadProgress, loadProgress } =
+    const { container, assetsPath, ws, downloadProgress, loadProgress, backgroundColor, transparent } =
       options
     super()
     this._avatarDivEle = container
+    this._backgroundColor = backgroundColor
+    this._transparent = transparent ?? false
     this._assetsPath = assetsPath
     this._ws = ws
     if (downloadProgress) {
@@ -109,8 +115,36 @@ export class GaussianAvatar extends EventEmitter {
         getExpressionData: this.getArkitFaceFrame.bind(this),
         downloadProgress: this._downloadProgress.bind(this),
         loadProgress: this._loadProgress.bind(this),
+        backgroundColor: this._backgroundColor,
       },
     )
+    // After getInstance resolves, try making transparent via Three.js API
+    if (this._transparent) {
+      console.log('[avatar] transparent mode, renderer:', !!this._renderer?.viewer?.renderer)
+      this._makeRendererTransparent()
+    }
+  }
+
+  private _makeRendererTransparent() {
+    // Approach 1: Three.js API (updates internal cache so it won't be overridden)
+    const viewer = this._renderer?.viewer
+    if (viewer?.renderer) {
+      console.log('[avatar] using Three.js setClearColor API')
+      viewer.renderer.setClearColor(0x000000, 0)
+      if (viewer.threeScene) {
+        viewer.threeScene.background = null
+      }
+      return
+    }
+    // Approach 2: Direct WebGL fallback
+    const canvas = this._avatarDivEle.querySelector('canvas')
+    console.log('[avatar] fallback to direct WebGL, canvas:', !!canvas)
+    if (!canvas) return
+    const gl = canvas.getContext('webgl2') || canvas.getContext('webgl')
+    if (gl) {
+      gl.clearColor(0, 0, 0, 0)
+      gl.clear(gl.COLOR_BUFFER_BIT)
+    }
   }
   setAvatarMute(isMute: boolean) {
     this._processor.setMute(isMute)
