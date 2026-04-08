@@ -35,9 +35,14 @@
       />
     </div>
 
-    <!-- Layer 3: Subtitle bar -->
+    <!-- Layer 3: Avatar subtitle bar -->
     <div v-if="currentSpokenText" class="subtitle-bar">
       <span class="subtitle-text">{{ currentSpokenText }}</span>
+    </div>
+
+    <!-- Layer 3b: User transcript bar -->
+    <div v-if="currentHumanText" class="user-transcript-bar">
+      <span class="user-transcript-text">{{ currentHumanText }}</span>
     </div>
 
     <!-- Controls overlay -->
@@ -137,6 +142,7 @@ const {
   replying,
   boardLines,
   currentSpokenText,
+  currentHumanText,
   gsLoadPercent,
 } = storeToRefs(videoChatState)
 
@@ -190,7 +196,24 @@ function initChatDataChannel() {
   videoChatState.chatDataChannel.addEventListener('message', (event) => {
     const data = JSON.parse(event.data)
     if (data.type === 'chat') {
-      if (data.role === 'avatar') {
+      const isNew = !videoChatState.chatRecords.some((item) => item.id === data.id)
+
+      if (data.role === 'human') {
+        if (isNew) {
+          // New user utterance: clear stale avatar text, start fresh human text
+          videoChatState.currentSpokenText = ''
+          boardParser.reset()
+          videoChatState.currentHumanText = data.message
+        } else {
+          // Streaming ASR: append to current human text
+          videoChatState.currentHumanText += data.message
+        }
+      } else if (data.role === 'avatar') {
+        if (isNew) {
+          // First chunk of new avatar response: clear previous avatar text
+          videoChatState.currentSpokenText = ''
+          boardParser.reset()
+        }
         // Parse board tags from avatar text
         const parsed = boardParser.feed(data.message)
         if (parsed.spoken) {
@@ -201,7 +224,7 @@ function initChatDataChannel() {
         }
       }
 
-      // Also keep in chatRecords for history
+      // Keep in chatRecords for history
       const index = videoChatState.chatRecords.findIndex((item) => item.id === data.id)
       if (index !== -1) {
         const item = videoChatState.chatRecords[index]
@@ -235,7 +258,7 @@ function onSend(message: string) {
   if (!message || !videoChatState.chatDataChannel) return
   videoChatState.chatDataChannel.send(JSON.stringify({ type: 'chat', data: message }))
   videoChatState.replying = true
-  // Clear subtitle for new response, but keep board content
+  videoChatState.currentHumanText = message
   videoChatState.currentSpokenText = ''
   boardParser.reset()
 }

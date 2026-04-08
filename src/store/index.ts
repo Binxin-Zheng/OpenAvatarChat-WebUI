@@ -66,6 +66,7 @@ interface VideoChatState {
   classroomMode: boolean
   boardLines: string[]
   currentSpokenText: string
+  currentHumanText: string
 }
 
 export const useVideoChatStore = defineStore('videoChatStore', {
@@ -104,8 +105,11 @@ export const useVideoChatStore = defineStore('videoChatStore', {
       chatRecords: [],
 
       classroomMode: false,
-      boardLines: [],
+      boardLines: [
+        '中大Avatar課堂',
+      ],
       currentSpokenText: '',
+      currentHumanText: '',
     }
   },
   getters: {},

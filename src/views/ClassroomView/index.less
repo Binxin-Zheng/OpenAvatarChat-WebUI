@@ -35,8 +35,8 @@
   height: 46%;
   z-index: 1;
   display: flex;
-  align-items: flex-start;
-  justify-content: flex-start;
+  align-items: center;
+  justify-content: center;
   pointer-events: none;
 }
 
@@ -54,26 +54,27 @@
 
 .board-line {
   font-family: 'Noto Sans SC', 'LXGW WenKai', 'Courier New', monospace;
-  font-size: 20px;
+  font-size: 50px;
   line-height: 1.6;
   color: rgba(255, 255, 255, 0.92);
   white-space: pre-wrap;
   word-break: break-word;
   margin-bottom: 12px;
+  text-align: center;
   text-shadow: 0 0 4px rgba(255, 255, 255, 0.15);
 }
 
 /* Layer 2: Avatar container */
 .avatar-container {
   position: absolute;
-  bottom: 0;
-  right: 70%;
+  bottom: 20%;
+  right: 67%;
   width: 25%;
   height: 70%;
   z-index: 2;
   overflow: hidden;
   background: transparent;
-  border: 1px dashed rgba(255, 255, 0, 0.4); /* calibration border — remove when aligned */
+  // border: 1px dashed rgba(255, 255, 0, 0.4); /* calibration border — remove when aligned */
 }
 
 .remote-video {
@@ -82,13 +83,12 @@
   object-fit: cover;
 }
 
-/* Layer 3: Subtitle bar */
+/* Layer 3: Avatar subtitle bar */
 .subtitle-bar {
   position: absolute;
   bottom: 12%;
-  left: 50%;
-  transform: translateX(-50%);
-  max-width: 70%;
+  left: 15%;
+  max-width: 55%;
   z-index: 3;
   padding: 8px 24px;
   background: rgba(0, 0, 0, 0.65);
@@ -100,8 +100,30 @@
   color: #fff;
   font-size: 18px;
   line-height: 1.5;
-  text-align: center;
+  text-align: left;
   display: block;
+}
+
+/* Layer 3b: User transcript bar */
+.user-transcript-bar {
+  position: absolute;
+  bottom: 12%;
+  right: 5%;
+  max-width: 35%;
+  z-index: 3;
+  padding: 6px 16px;
+  background: rgba(120, 115, 246, 0.55);
+  border-radius: 8px;
+  backdrop-filter: blur(4px);
+}
+
+.user-transcript-text {
+  color: #fff;
+  font-size: 16px;
+  line-height: 1.4;
+  text-align: left;
+  display: block;
+  word-break: break-word;
 }
 
 /* Controls */

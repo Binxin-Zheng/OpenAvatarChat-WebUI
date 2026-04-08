@@ -1,5 +1,6 @@
 import pluginVue from 'eslint-plugin-vue'
 import globals from 'globals'
+import tsParser from '@typescript-eslint/parser'
 
 export default [
   // add more generic rulesets here, such as:
@@ -15,6 +16,9 @@ export default [
       sourceType: 'module',
       globals: {
         ...globals.browser,
+      },
+      parserOptions: {
+        parser: tsParser,
       },
     },
   },
